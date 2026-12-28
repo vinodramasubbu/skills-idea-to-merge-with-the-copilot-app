@@ -69,3 +69,20 @@ export function nextSlug(counter) {
   const safeCounter = Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
   return `mona-${encodeBase62(safeCounter + 1)}`;
 }
+
+export function nextAvailableSlug(counter, bookmarks) {
+  const parsed = typeof counter === 'string' && /^\d+$/.test(counter)
+    ? Number(counter)
+    : NaN;
+  let current = Number.isSafeInteger(parsed) && parsed >= 0 ? parsed : 0;
+  const used = new Set(bookmarks.map((bookmark) => bookmark.slug));
+  let slug;
+
+  do {
+    if (current >= Number.MAX_SAFE_INTEGER) current = 0;
+    slug = nextSlug(current);
+    current += 1;
+  } while (used.has(slug));
+
+  return { slug, counter: current };
+}

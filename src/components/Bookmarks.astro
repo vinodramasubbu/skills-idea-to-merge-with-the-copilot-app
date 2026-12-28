@@ -44,7 +44,7 @@
     COUNTER_KEY,
     STORAGE_KEY,
     loadBookmarks,
-    nextSlug,
+    nextAvailableSlug,
     normalizeUrl,
   } from '../lib/bookmarks.js';
 
@@ -143,12 +143,10 @@
       return;
     }
 
-    const storedCounter = Number.parseInt(readStorage(COUNTER_KEY) ?? '0', 10);
-    const counter = Number.isFinite(storedCounter) && storedCounter >= 0 ? storedCounter : 0;
-    const slug = nextSlug(counter);
+    const { slug, counter } = nextAvailableSlug(readStorage(COUNTER_KEY), bookmarks);
 
     bookmarks = [...bookmarks, { url, slug }];
-    writeStorage(COUNTER_KEY, String(counter + 1));
+    writeStorage(COUNTER_KEY, String(counter));
     saveBookmarks();
     render();
 
